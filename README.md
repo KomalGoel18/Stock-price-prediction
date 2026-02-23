@@ -1,69 +1,99 @@
-📈 Stock Price Prediction using Machine Learning
+## Stock Price Prediction
 
-Stock Price Prediction is a Python-based machine learning project that predicts stock prices using historical data — including data preprocessing, feature engineering, model training, evaluation, and visualization of results. The repository demonstrates a simple yet practical approach to forecasting market trends using regression and time-series analysis.
+This project implements a complete deep‑learning pipeline for **stock closing price prediction** using multiple neural network architectures (MLP, GRU, LSTM, Bi‑LSTM, 1D CNN, and CNN‑LSTM).  
+The main script (`stock_price_prediction.py`) loads historical OHLCV data from a CSV file, engineers features, scales and splits the data, trains all models, compares their performance, and saves plots and prediction results.
 
-🧠 Features
+### Project structure
 
-📊 Historical Data Analysis — Uses stock price data (NSE dataset) to build predictive models.
+- **`stock_price_prediction.py`**: End‑to‑end training and evaluation pipeline.
+- **`nse_data.csv`**: Example input data file with historical stock prices (OHLCV).
+- **`LSTM_test_predictions.csv`**: Example predictions output (from a previous run).
+- **`saved_models/`** (created at runtime): Directory where trained models (`.h5` files) are saved.
 
-🧪 Model Evaluation & Comparison — Compares performance of machine learning models.
+### Data requirements
 
-📉 Visualizations — Charts for actual vs. predicted performance and error metrics.
+Your input CSV must contain at least the following columns (case‑insensitive, partial matches allowed):
 
-🔁 Preprocessing & Feature Engineering — Includes data scaling and feature creation.
+- **Date**
+- **Open**
+- **High**
+- **Low**
+- **Close**
+- **Volume**
 
-📂 Repository Structure
-├── LSTM_pred_vs_true.png            # Visualization of predicted vs actual
-├── model_mape_comparison.png        # Performance comparison plot
-├── nse_data.csv                     # Historical stock price dataset
-├── stock_price_prediction.py        # Main prediction script
-├── LSTM_test_predictions.csv        # Output predictions file
-└── README.md                       # This README
+The script will:
 
+- Sort data chronologically by `Date`.
+- Drop rows with missing values.
+- Engineer two additional features:
+  - **HiLo** = High − Low  
+  - **OpSe** = Open − Close
+- Use the following features for prediction: `High`, `Low`, `Open`, `Volume`, `HiLo`, `OpSe`.
+- Predict the **Close** price.
 
-✔ The project is written entirely in Python and uses popular data-science libraries like pandas, scikit-learn, matplotlib, and numpy.
+### Dependencies
 
-🛠️ Getting Started
-1. Clone the Repository
-git clone https://github.com/KomalGoel18/Stock-price-prediction.git
-cd Stock-price-prediction
+Install Python dependencies (Python 3.8+ recommended):
 
-2. Install Requirements
+```bash
+pip install numpy pandas matplotlib scikit-learn tensorflow
+```
 
-Make sure you’re using Python 3.7+ (recommended). Then install the required packages:
+> You may optionally create and activate a virtual environment before installing dependencies.
 
-pip install pandas numpy scikit-learn matplotlib
+### Configuration
 
-🔍 What the Main Script Does
+Key user‑configurable parameters are defined near the top of `stock_price_prediction.py`:
 
-In stock_price_prediction.py, the script:
+- **`CSV_PATH`**: Path to your input CSV file.  
+  - Example for running locally in this folder:
+  - `CSV_PATH = "nse_data.csv"`
+- **`LOOKBACK`**: Number of past days used to build each input sequence (default: 60).
+- **`TRAIN_RATIO`**, **`TEST_RATIO`**, **`VAL_RATIO`**: Proportions for splitting the dataset.
+- **`EPOCHS`**, **`BATCH_SIZE`**, **`LEARNING_RATE`**: Training hyperparameters.
+- **`MODEL_DIR`**: Output directory for saving trained models (default: `saved_models`).
 
-Loads the historical stock data (nse_data.csv).
+Adjust these values as needed for your data size and hardware.
 
-Preprocesses the data for modeling (e.g., scaling, missing value handling).
+### How to run
 
-Trains regression-based machine learning or time-series models.
+1. Place your stock price CSV file in the project folder (or note its path).
+2. Open `stock_price_prediction.py` and update `CSV_PATH` to point to your CSV (for example, `"nse_data.csv"`).
+3. Install the required Python packages (see **Dependencies** section).
+4. From a terminal in the project directory, run:
 
-Evaluates model performance using metrics like MAPE.
+```bash
+python stock_price_prediction.py
+```
 
-Generates predictions and plots comparing actual vs. predicted prices.
+Training can take time depending on:
 
-📈 Visualizations
+- Number of data points
+- Model complexity
+- Whether you have GPU acceleration available for TensorFlow
 
-The repo includes image files like:
+### Outputs
 
-LSTM_pred_vs_true.png — Shows how well predictions match real values.
+After a successful run, you should see:
 
-model_mape_comparison.png — Compares model performance using MAPE.
+- **Model weights** saved as `.h5` files in `saved_models/` (one file per model type).
+- **`model_mape_comparison.png`**: Bar chart comparing each model’s MAPE (on original price scale).
+- **`<BEST_MODEL_NAME>_pred_vs_true.png`**: Plot of true vs. predicted closing prices on the test set.
+- **`<BEST_MODEL_NAME>_test_predictions.csv`**: CSV containing:
+  - `True_Close`
+  - `Pred_Close`
 
-These help you visually assess model quality.
+The script also prints a summary of each model’s performance (MSE and MAPE in both scaled and original units) and reports which model performed best.
 
-🏁 Usage
+### Notes and tips
 
-After setting up the environment:
+- For **small datasets**, consider:
+  - Reducing model complexity (fewer units/layers).
+  - Decreasing the number of epochs.
+- You can experiment with:
+  - Different `LOOKBACK` window sizes.
+  - Alternative train/test/validation splits.
+  - Adding or removing engineered features.
 
-Open stock_price_prediction.py in any IDE or Jupyter Notebook.
+This setup provides a strong baseline for comparing multiple deep‑learning architectures on stock price prediction tasks.
 
-Run the script to view plots and prediction outputs.
-
-Analyze your model’s performance and experiment with alternative algorithms like LSTM, Random Forest, or XGBoost.
